@@ -1,8 +1,17 @@
 import { HashMap } from "./HashMap.js";
 const map = new HashMap();
-map.set("a", "apple");
-map.set("q", "queen");
+map.set("apple", "red");
+map.set("banana", "yellow");
+map.set("carrot", "orange");
+map.set("dog", "brown");
+map.set("elephant", "gray");
+map.set("frog", "green");
+map.set("grape", "purple");
+map.set("hat", "black");
+map.set("ice cream", "white");
+map.set("jacket", "blue");
+map.set("kite", "pink");
+map.set("lion", "golden");
+map.set("name", "leniel");
 
-console.log(map.get("a")); // should be: apple
-console.log(map.get("q")); // should be: queen
-console.log(map.buckets[1]); // should show both nodes
+console.log(map.capacity);

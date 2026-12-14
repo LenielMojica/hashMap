@@ -29,21 +29,31 @@ export class HashMap {
     return undefined;
   }
   set(key, value) {
-    if (this.get(key) != undefined) {
-      const index = this.hash(key) % this.capacity;
-      const bucket = this.buckets[index];
-      let current = bucket;
-
-      if (current != undefined) {
+    let index = this.hash(key) % this.capacity;
+    const bucket = this.buckets[index];
+    let current = bucket;
+    let previous = null;
+    if (current != undefined) {
+      while (current != undefined || current != null) {
         if (current.key === key) {
           current.value = value;
-        }
-      }
-    }
-    let bucket = this.hash(key) % this.capacity;
-    this.buckets[bucket] = { key: key, value: value };
 
-    return bucket;
+          return;
+        }
+        previous = current;
+        current = current.nextNode;
+      }
+      previous.nextNode = {
+        key: key,
+        value: value,
+        nextNode: null,
+      };
+      this.grow();
+      return;
+    }
+    this.buckets[index] = { key: key, value: value, nextNode: null };
+    this.grow();
+    return index;
   }
   has(key) {
     const value = this.get(key);
@@ -55,20 +65,90 @@ export class HashMap {
   remove(key) {
     if (this.has(key)) {
       const index = this.hash(key) % this.capacity;
-      const bucket = this.buckets[index];
+      let bucket = this.buckets[index];
 
       let current = bucket;
       let previous = null;
       while (current != undefined) {
-        if (bucket.key === key) {
-          bucket = bucket.nextNode;
+        if (current.key === key) {
+          if (previous != null) {
+            previous.nextNode = current.nextNode;
+            return true;
+          }
+          this.buckets[index] = current.nextNode;
+          return true;
         }
-        if (current.nextNode.key === key || current.key === key) {
-          current.nextNode = current.nextNode.nextNode;
-        }
+
         previous = current;
         current = current.nextNode;
       }
+    }
+    return false;
+  }
+  length() {
+    let count = 0;
+
+    for (let bucket of this.buckets) {
+      let current = bucket;
+
+      while (current != null && current != undefined) {
+        count++;
+        current = current.nextNode;
+      }
+    }
+    return count;
+  }
+  clear() {
+    for (let i = 0; i < this.buckets.length; i++) {
+      this.buckets[i] = undefined;
+    }
+    return;
+  }
+  keys() {
+    let keys = [];
+    for (let bucket of this.buckets) {
+      let current = bucket;
+
+      while (current != null && current != undefined) {
+        keys.push(current.key);
+        current = current.nextNode;
+      }
+    }
+    return keys;
+  }
+  values() {
+    let values = [];
+    for (let bucket of this.buckets) {
+      let current = bucket;
+
+      while (current != null && current != undefined) {
+        values.push(current.value);
+        current = current.nextNode;
+      }
+    }
+    return values;
+  }
+  entries() {
+    let entries = [];
+    for (let bucket of this.buckets) {
+      let current = bucket;
+
+      while (current != null && current != undefined) {
+        entries.push([current.key, current.value]);
+        current = current.nextNode;
+      }
+    }
+    return entries;
+  }
+  grow() {
+    let limit = this.capacity * this.loadFactor;
+    if (this.length() > limit) {
+      const newMap = new HashMap(this.loadFactor, this.capacity * 2);
+      for (let entrie of this.entries()) {
+        newMap.set(entrie[0], entrie[1]);
+      }
+      this.buckets = newMap.buckets;
+      this.capacity = newMap.capacity;
     }
   }
 }
